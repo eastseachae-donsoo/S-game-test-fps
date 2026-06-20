@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "Bash(pkill -f vite)",
+      "Bash(find /Users/dongsoo/Desktop/seonyul-game -name \"images\" -type d 2>/dev/null; find /Users/dongsoo/Desktop -maxdepth 3 -name \"*.png\" -o -name \"*.jpg\" -o -name \"*.jpeg\" -o -name \"*.svg\" -o -name \"*.webp\" 2>/dev/null | head -30)",
+      "Bash(mkdir -p /Users/dongsoo/Desktop/seonyul-game/public/images && cp /Users/dongsoo/Desktop/seonyul-game/images/* /Users/dongsoo/Desktop/seonyul-game/public/images/ && ls /Users/dongsoo/Desktop/seonyul-game/public/images/)",
+      "Bash(python3 -c ' *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}

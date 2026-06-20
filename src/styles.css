@@ -1,0 +1,429 @@
+/* ============================================
+   styles.css - 게임 UI 스타일
+   이미지 소스를 활용한 업그레이드 버전!
+   ============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: 'Courier New', Consolas, monospace;
+  color: #00ffff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+#app canvas { display: block; }
+
+/* ============================================
+   조준점 - 원형 + 틱마크 스타일
+   (6647486de...png 참고)
+   ============================================ */
+#crosshair {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 26px; height: 26px;
+  pointer-events: none;
+  z-index: 10;
+  display: none;
+}
+
+/* 바깥 원 */
+.ch-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 3px rgba(0, 0, 0, 0.8),
+    0 0 6px rgba(0, 255, 255, 0.3);
+  transition: border-color 0.1s, transform 0.1s;
+}
+
+/* 틱마크 공통 */
+.ch-top, .ch-bottom, .ch-left, .ch-right {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 0 2px rgba(0,0,0,0.8));
+}
+
+/* 위아래 틱 */
+.ch-top, .ch-bottom { width: 1.5px; height: 7px; left: 50%; transform: translateX(-50%); }
+.ch-top    { top: -11px; }
+.ch-bottom { bottom: -11px; }
+
+/* 좌우 틱 */
+.ch-left, .ch-right { height: 1.5px; width: 7px; top: 50%; transform: translateY(-50%); }
+.ch-left  { left: -11px; }
+.ch-right { right: -11px; }
+
+/* 중앙 점 */
+.ch-dot {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px; height: 3px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+}
+
+/* 발사 시 조준점 애니메이션 */
+#crosshair.fired .ch-ring {
+  transform: scale(1.4);
+  border-color: rgba(0, 255, 255, 0.9);
+}
+
+/* ============================================
+   총기 뷰모델 (화면 오른쪽 하단)
+   k2.jpeg: 흰 배경 → mix-blend-mode: multiply로 제거
+   ============================================ */
+#gun-viewmodel {
+  position: fixed;
+  bottom: 10px; right: 10px;
+  width: 400px;
+  height: 155px;
+  pointer-events: none;
+  z-index: 11;
+  /* 왼쪽/위쪽 가장자리 페이드 */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%),
+                      linear-gradient(to bottom, transparent 0%, black 35%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, black 30%),
+              linear-gradient(to bottom, transparent 0%, black 35%);
+  mask-composite: intersect;
+}
+
+#gun-viewmodel img {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 420px;
+  height: auto;
+  /* 흰 배경은 main.js에서 canvas 픽셀 처리로 제거됨 */
+  filter: brightness(0.85) contrast(1.2) saturate(0.5)
+          drop-shadow(0 4px 24px rgba(0, 180, 255, 0.5));
+  transform: rotate(-8deg) translateY(15px);
+  transform-origin: right bottom;
+  -webkit-user-drag: none;
+}
+
+/* ============================================
+   HUD (게임 중 정보 표시)
+   ============================================ */
+#hud {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  opacity: 0.55;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* HP 표시 (왼쪽 하단) */
+#hp-display {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+}
+
+#hp-bar-wrap {
+  width: 160px; height: 10px;
+  background: rgba(0, 255, 255, 0.12);
+  border: 1px solid rgba(0, 255, 255, 0.35);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+#hp-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #00ffff, #00ff88);
+  border-radius: 5px;
+  transition: width 0.25s ease, background 0.5s;
+}
+
+#hp-value {
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 0 0 8px #00ffff;
+}
+
+/* 점수 표시 (오른쪽 상단) */
+#score-display {
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  text-align: right;
+}
+
+#score-value {
+  font-size: 36px;
+  font-weight: bold;
+  text-shadow: 0 0 14px #00ffff;
+  display: block;
+  line-height: 1;
+  transition: transform 0.15s, color 0.15s;
+}
+
+/* 탄약 표시 (총기 모델 위, 오른쪽 하단) */
+#ammo-display {
+  position: absolute;
+  bottom: 185px; /* 총기 뷰모델(155px) + 여백 */
+  right: 28px;
+  text-align: right;
+  color: #cc88ff;
+}
+
+#ammo-value {
+  font-size: 30px;
+  font-weight: bold;
+  text-shadow: 0 0 10px #cc88ff;
+  transition: color 0.2s;
+}
+.ammo-sep { font-size: 18px; opacity: 0.4; margin: 0 2px; }
+#ammo-max { font-size: 16px; opacity: 0.55; }
+.ammo-reserve-sep { font-size: 14px; opacity: 0.3; margin: 0 4px; }
+#ammo-reserve { font-size: 14px; opacity: 0.5; color: #aaaacc; }
+
+/* 데미지 숫자 (피격 시 떠오르는 숫자) */
+.dmg-num {
+  position: fixed;
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffee00;
+  text-shadow: 0 0 6px #ffee00, 1px 1px 2px rgba(0,0,0,0.8);
+  pointer-events: none;
+  z-index: 20;
+  transform: translate(-50%, -50%);
+  animation: dmgFloat 0.9s ease-out forwards;
+}
+
+@keyframes dmgFloat {
+  0%   { opacity: 1;   transform: translate(-50%, -50%) scale(1.2); }
+  30%  { opacity: 1;   transform: translate(-50%, -80%) scale(1); }
+  100% { opacity: 0;   transform: translate(-50%, -130%) scale(0.8); }
+}
+
+/* 재장전 안내 */
+#reload-notice {
+  position: absolute;
+  bottom: 230px;
+  right: 28px;
+  font-size: 15px;
+  color: #ffee00;
+  text-shadow: 0 0 10px #ffee00;
+  letter-spacing: 2px;
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 1.0; }
+  to   { opacity: 0.2; }
+}
+
+/* 킬 피드 */
+#kill-feed {
+  position: absolute;
+  top: 80px;
+  right: 28px;
+  text-align: right;
+}
+
+.kill-msg {
+  font-size: 15px;
+  color: #ffee00;
+  text-shadow: 0 0 8px #ffee00;
+  animation: killFade 2s ease-out forwards;
+  margin-bottom: 4px;
+}
+
+@keyframes killFade {
+  0%   { opacity: 1; transform: translateX(0); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(20px); }
+}
+
+/* ============================================
+   오버레이 화면 공통
+   ============================================ */
+#start-screen,
+#gameover-screen,
+#pause-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  /* 배경 이미지는 각 화면별로 설정 */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 시작 화면 - 군인 액션 사진 배경 */
+#start-screen {
+  background-image: url('/images/soldiers-amidst-fire-stockcake.webp');
+}
+
+/* 게임오버 화면 - 도시 전투 배경 */
+#gameover-screen {
+  background-image: url('/images/urban-warfare-scene-stockcake.webp');
+}
+
+/* 일시정지는 단색 */
+#pause-screen {
+  background: rgba(0, 4, 20, 0.75);
+  backdrop-filter: blur(6px);
+}
+
+/* 이미지 위에 어두운 그라디언트 오버레이 */
+#start-screen::before,
+#gameover-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 4, 20, 0.65) 0%,
+    rgba(0, 0, 10, 0.88) 100%
+  );
+  backdrop-filter: blur(2px);
+  z-index: 0;
+}
+
+/* 내용물이 오버레이 위에 오도록 */
+#start-screen > *,
+#gameover-screen > *,
+#pause-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 중앙 박스 */
+.overlay-box {
+  text-align: center;
+  max-width: 460px;
+  width: 90%;
+  padding: 36px 32px;
+  background: rgba(0, 8, 30, 0.82);
+  border: 1px solid rgba(0, 255, 255, 0.22);
+  border-radius: 16px;
+  box-shadow:
+    0 0 50px rgba(0, 255, 255, 0.1),
+    0 0 100px rgba(0, 0, 60, 0.5),
+    inset 0 0 30px rgba(0, 0, 50, 0.4);
+}
+
+.game-logo {
+  font-size: 52px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 16px #00ffff);
+}
+
+.overlay-box h1 {
+  font-size: 38px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 20px #00ffff, 0 0 50px rgba(0,255,255,0.25);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 14px;
+  opacity: 0.5;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+/* 조작법 박스 */
+.controls-guide {
+  margin: 18px 0 24px;
+  padding: 16px 18px;
+  background: rgba(0, 255, 255, 0.04);
+  border: 1px solid rgba(0, 255, 255, 0.12);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.controls-guide h3 {
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 16px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.controls-grid span:nth-child(odd) {
+  color: #00ffff;
+  text-shadow: 0 0 5px rgba(0,255,255,0.4);
+}
+
+.controls-grid span:nth-child(even) {
+  opacity: 0.65;
+}
+
+/* 게임오버 최종 점수 */
+.big-score {
+  font-size: 28px;
+  color: #ffee00;
+  text-shadow: 0 0 14px #ffee00;
+  margin: 18px 0 8px;
+  letter-spacing: 2px;
+}
+
+/* 버튼 */
+.btn-primary {
+  margin-top: 14px;
+  padding: 13px 44px;
+  font-size: 17px;
+  font-family: inherit;
+  letter-spacing: 4px;
+  background: transparent;
+  color: #00ffff;
+  border: 1.5px solid rgba(0, 255, 255, 0.55);
+  border-radius: 8px;
+  cursor: pointer;
+  text-shadow: 0 0 8px #00ffff;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.18);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: rgba(0, 255, 255, 0.1);
+  border-color: #00ffff;
+  box-shadow: 0 0 35px rgba(0, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.hidden { display: none !important; }

@@ -1,0 +1,16 @@
+{
+  "name": "energy-arena",
+  "version": "1.0.0",
+  "description": "미래형 FPS 트레이닝 아레나 웹게임",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.165.0"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}

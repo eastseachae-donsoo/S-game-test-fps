@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 에너지 아레나</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+
+  <!-- Three.js 캔버스가 이 안에 들어갑니다 -->
+  <div id="app"></div>
+
+  <!-- ===== 화면 중앙 조준점 ===== -->
+  <!-- 참고 이미지: 6647486de...png 스타일 (원형 + 틱마크) -->
+  <div id="crosshair">
+    <div class="ch-ring"></div>   <!-- 바깥 원 -->
+    <div class="ch-top"></div>    <!-- 위쪽 틱 -->
+    <div class="ch-bottom"></div> <!-- 아래쪽 틱 -->
+    <div class="ch-left"></div>   <!-- 왼쪽 틱 -->
+    <div class="ch-right"></div>  <!-- 오른쪽 틱 -->
+    <div class="ch-dot"></div>    <!-- 중앙 점 -->
+  </div>
+
+  <!-- ===== 총기 뷰모델 (화면 오른쪽 하단) ===== -->
+  <div id="gun-viewmodel" class="hidden">
+    <img id="gun-img" src="/images/k2.jpeg" alt="gun" draggable="false" />
+  </div>
+
+  <!-- ===== HUD (게임 중 정보 표시) ===== -->
+  <div id="hud" class="hidden">
+
+    <!-- 왼쪽 하단: HP -->
+    <div id="hp-display">
+      <span class="hud-label">HP</span>
+      <div id="hp-bar-wrap">
+        <div id="hp-bar"></div>
+      </div>
+      <span id="hp-value">300</span>
+    </div>
+
+    <!-- 오른쪽 상단: 점수 -->
+    <div id="score-display">
+      <span class="hud-label">SCORE</span>
+      <span id="score-value">0</span>
+    </div>
+
+    <!-- 오른쪽 하단: 탄약 (총기 모델 위쪽) -->
+    <div id="ammo-display">
+      <span class="hud-label">AMMO</span>
+      <span id="ammo-value">25</span>
+      <span class="ammo-sep">/</span>
+      <span id="ammo-max">25</span>
+      <span class="ammo-reserve-sep"> | </span>
+      <span id="ammo-reserve">100</span>
+    </div>
+
+    <!-- 재장전 메시지 -->
+    <div id="reload-notice" class="hidden">⟳ 재장전 중...</div>
+
+    <!-- 킬 피드 (타겟 명중 시 오른쪽 표시) -->
+    <div id="kill-feed"></div>
+
+  </div>
+
+  <!-- ===== 시작 화면 ===== -->
+  <!-- 배경: soldiers-amidst-fire-stockcake.webp -->
+  <div id="start-screen">
+    <div class="overlay-box">
+      <div class="game-logo">⚡</div>
+      <h1>에너지 아레나</h1>
+      <p class="subtitle">미래형 FPS 훈련장</p>
+
+      <div class="controls-guide">
+        <h3>조작 방법</h3>
+        <div class="controls-grid">
+          <span>🎮 W / A / S / D</span><span>이동</span>
+          <span>🖱️ 마우스</span><span>시점 회전</span>
+          <span>🔫 좌클릭</span><span>에너지볼 발사</span>
+          <span>🔄 R</span><span>재장전</span>
+          <span>🏃 Shift</span><span>달리기</span>
+          <span>🦆 Ctrl</span><span>앉기</span>
+          <span>🦘 Space</span><span>점프</span>
+          <span>⏸️ ESC</span><span>일시정지</span>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary">▶ 게임 시작</button>
+    </div>
+  </div>
+
+  <!-- ===== 게임 오버 화면 ===== -->
+  <!-- 배경: urban-warfare-scene-stockcake.webp -->
+  <div id="gameover-screen" class="hidden">
+    <div class="overlay-box">
+      <div class="game-logo">💀</div>
+      <h1>훈련 종료</h1>
+      <p id="final-score" class="big-score">최종 점수: 0</p>
+      <button id="restart-btn" class="btn-primary">🔄 다시 시작</button>
+    </div>
+  </div>
+
+  <!-- ===== 일시정지 화면 ===== -->
+  <div id="pause-screen" class="hidden">
+    <div class="overlay-box">
+      <div class="game-logo">⏸️</div>
+      <h1>일시정지</h1>
+      <p class="subtitle">클릭하면 다시 시작됩니다</p>
+      <button id="resume-btn" class="btn-primary">▶ 계속하기</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
